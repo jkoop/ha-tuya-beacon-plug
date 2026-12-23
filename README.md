@@ -29,10 +29,11 @@ Never paste keys into issues, logs, or this repository.
 
 1. Copy `custom_components/tuya_beacon_plug` into the Home Assistant `custom_components` directory, or add this repository to HACS as a custom integration.
 2. Restart Home Assistant.
-3. Open **Settings → Devices & services → Add integration → Tuya Beacon Plug**.
-4. Enter the plug name, Bluetooth MAC, and local key.
-5. When asked to train, turn that plug off and then on in the Tuya app, with the phone near Home Assistant, then submit.
-6. Repeat for each plug.
+3. Confirm **Settings → Connectivity** shows **Bluetooth** and a local adapter. The integration refuses setup if Bluetooth is missing, degraded, or unable to advertise.
+4. Open **Settings → Devices & services → Add integration → Tuya Beacon Plug**.
+5. Enter the plug name, Bluetooth MAC, and local key.
+6. When asked to train, turn that plug off and then on in the Tuya app, with the phone near Home Assistant, then submit.
+7. Repeat for each plug.
 
 If training cannot hear raw advertisements, enter `beaconKey` and the node ID manually.
 
@@ -59,5 +60,6 @@ The codec is checked against published P2 test vectors. These Globe plugs have n
 
 ```bash
 python3 tests/test_protocol.py -v
+python3 tests/test_bluetooth_ready.py -v
 python3 -m compileall -q custom_components tests
 ```

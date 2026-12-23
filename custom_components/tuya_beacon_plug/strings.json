@@ -39,7 +39,19 @@
       "mismatch": "Captured commands did not agree on the same beacon key and node ID. Train one plug at a time."
     },
     "abort": {
-      "already_configured": "This plug is already configured."
+      "already_configured": "This plug is already configured.",
+      "bluetooth_not_loaded": "The Home Assistant Bluetooth integration is not loaded. Add Bluetooth under Settings → Devices & services, then confirm Settings → Connectivity shows Bluetooth.",
+      "bluetooth_no_scanners": "Home Assistant has no Bluetooth scanners. The local adapter is not available to HA. For Container installs, mount /run/dbus and give the container Bluetooth permissions, then add the Bluetooth integration.",
+      "bluetooth_no_local_adapter": "Home Assistant only has remote Bluetooth proxies. Tuya Beacon Plug needs a local adapter on the HA host so it can advertise commands.",
+      "bluetooth_local_not_connectable": "The local Bluetooth adapter is present but not connectable. Beacon commands need an adapter that can advertise.",
+      "bluetooth_degraded": "The local Bluetooth adapter is in degraded mode, usually because the container is missing NET_ADMIN and NET_RAW. Raw advertisements needed for training will be missing until those permissions are added and the container is recreated.",
+      "bluetooth_cannot_advertise": "Home Assistant cannot reach a BlueZ adapter that supports LE advertising. Mount the host D-Bus socket into the container and confirm the host Bluetooth service is running."
+    }
+  },
+  "issues": {
+    "bluetooth_not_ready": {
+      "title": "Bluetooth is not ready for Tuya Beacon Plug",
+      "description": "{detail}"
     }
   }
 }

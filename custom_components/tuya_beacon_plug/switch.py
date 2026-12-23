@@ -13,6 +13,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .bluetooth_ready import async_bluetooth_problem, bluetooth_problem_message
 from .const import CONF_ADDRESS, CONF_BEACON_KEY, CONF_LOCAL_KEY, CONF_NODE_ID, DOMAIN
 from .hub import BeaconPlugHub
 from .protocol import OFF_PAYLOAD, ON_PAYLOAD
@@ -102,6 +103,9 @@ class TuyaBeaconPlugSwitch(SwitchEntity):
 
     async def _async_set_power(self, is_on: bool) -> None:
         """Send the command, then assume the plug obeyed it."""
+        problem = await async_bluetooth_problem(self.hass)
+        if problem:
+            raise HomeAssistantError(bluetooth_problem_message(problem))
         try:
             await self._hub.async_send_switch(
                 node_id=int(self._entry.data[CONF_NODE_ID]),

@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 
+from .bluetooth_ready import async_bluetooth_problem
 from .const import CONF_ADDRESS, CONF_BEACON_KEY, CONF_LOCAL_KEY, CONF_NODE_ID, DOMAIN
 from .hub import BeaconPlugHub
 from .protocol import find_frame, key_bytes, match_switch_command
@@ -38,6 +39,9 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Ask for the name, Bluetooth MAC, and Tuya localKey."""
+        problem = await async_bluetooth_problem(self.hass)
+        if problem:
+            return self.async_abort(reason=problem)
         errors: dict[str, str] = {}
         if user_input is not None:
             name = str(user_input["name"]).strip()
@@ -98,6 +102,10 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Listen for phone ON/OFF advertisements and recover beaconKey."""
+        problem = await async_bluetooth_problem(self.hass)
+        if problem:
+            self._async_stop_training_listener()
+            return self.async_abort(reason=problem)
         errors: dict[str, str] = {}
         self._async_start_training_listener()
         if user_input is not None:
@@ -139,6 +147,9 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Accept a beaconKey and node ID copied from a previous capture."""
+        problem = await async_bluetooth_problem(self.hass)
+        if problem:
+            return self.async_abort(reason=problem)
         errors: dict[str, str] = {}
         if user_input is not None:
             beacon_key = str(user_input[CONF_BEACON_KEY]).strip()

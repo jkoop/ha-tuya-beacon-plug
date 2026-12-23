@@ -2,13 +2,13 @@
   "domain": "tuya_beacon_plug",
   "name": "Tuya Beacon Plug",
   "after_dependencies": ["bluetooth"],
-  "codeowners": ["@joek"],
+  "codeowners": ["@jkoop"],
   "config_flow": true,
   "dependencies": ["bluetooth_adapters"],
-  "documentation": "https://github.com/joek/ha-tuya-beacon-plug",
+  "documentation": "https://github.com/jkoop/ha-tuya-beacon-plug",
   "integration_type": "device",
   "iot_class": "assumed_state",
-  "issue_tracker": "https://github.com/joek/ha-tuya-beacon-plug/issues",
+  "issue_tracker": "https://github.com/jkoop/ha-tuya-beacon-plug/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }
