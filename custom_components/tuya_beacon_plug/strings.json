@@ -9,7 +9,8 @@
           "address": "Bluetooth MAC",
           "local_key": "Local key",
           "beacon_key": "Beacon key (optional)",
-          "node_id": "Node ID (optional)"
+          "node_id": "Node ID (optional)",
+          "source_id": "Source ID (optional)"
         }
       },
       "train": {
@@ -21,10 +22,11 @@
       },
       "manual": {
         "title": "Enter mesh values",
-        "description": "beaconKey is 32 hexadecimal digits. Node ID is the 16-bit destination assigned at pairing, in decimal or 0x hex.",
+        "description": "beaconKey is 32 hexadecimal digits. Node ID is the 16-bit destination assigned at pairing, in decimal or 0x hex. Source ID is the phone address from a captured command; leave 0x8001 unless a capture showed a different value.",
         "data": {
           "beacon_key": "Beacon key",
-          "node_id": "Node ID"
+          "node_id": "Node ID",
+          "source_id": "Source ID"
         }
       }
     },
@@ -34,9 +36,10 @@
       "invalid_local_key": "The local key must be 16 ASCII characters or 32 hexadecimal digits.",
       "invalid_beacon_key": "The beacon key must be 16 ASCII characters or 32 hexadecimal digits.",
       "invalid_node_id": "The node ID must be between 1 and 65534.",
+      "invalid_source_id": "The source ID must be between 1 and 65534.",
       "no_raw": "Home Assistant did not provide raw advertisement bytes. Training needs a BlueZ scanner that exposes raw packets.",
       "no_command": "No matching ON or OFF command was heard. Toggle this plug in the Tuya app while the phone is near Home Assistant, then submit again.",
-      "mismatch": "Captured commands did not agree on the same beacon key and node ID. Train one plug at a time."
+      "mismatch": "Captured commands did not agree on the same beacon key, node ID, and source ID. Train one plug at a time."
     },
     "abort": {
       "already_configured": "This plug is already configured.",

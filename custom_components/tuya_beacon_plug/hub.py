@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import ADVERTISE_SECONDS, STORE_KEY, STORE_VERSION
-from .protocol import SOURCE, build_switch_frame, find_frame, key_bytes, parse_frame
+from .protocol import build_switch_frame, find_frame, key_bytes, parse_frame
 from .radio import async_advertise_frame
 
 _LOGGER = logging.getLogger(__name__)
@@ -63,16 +63,20 @@ class BeaconPlugHub:
         is_on: bool,
         local_key: str,
         beacon_key: str,
+        source_id: int,
     ) -> None:
         """Build and advertise one unicast switch command."""
         async with self._lock:
             seq = await self.async_next_sequence(beacon_key)
-            frame = build_switch_frame(node_id, seq, is_on, local_key, beacon_key)
+            frame = build_switch_frame(
+                node_id, seq, is_on, local_key, beacon_key, source_id
+            )
             _LOGGER.debug(
-                "Advertising Beacon switch command node=%s seq=%s on=%s",
+                "Advertising Beacon switch command node=%s seq=%s on=%s source=%s",
                 node_id,
                 seq,
                 is_on,
+                source_id,
             )
             await async_advertise_frame(frame, ADVERTISE_SECONDS)
 
@@ -82,6 +86,7 @@ class BeaconPlugHub:
         local_key: str,
         beacon_key: str,
         node_id: int,
+        source_id: int,
     ) -> dict | None:
         """Parse a raw advertisement if it is a P2 frame related to this plug."""
         if not raw:
@@ -96,8 +101,10 @@ class BeaconPlugHub:
             return None
         destination = int.from_bytes(parsed["dst"], "big")
         source = int.from_bytes(parsed["src"], "big")
-        if parsed["src"] == SOURCE and destination == node_id:
+        source_bytes = source_id.to_bytes(2, "big")
+        if parsed["src"] == source_bytes and destination == node_id:
             return parsed
-        if parsed["dst"] in (b"\x80\x00", b"\x80\x01") and source == node_id:
+        report_destinations = (b"\x80\x00", b"\x80\x01", source_bytes)
+        if parsed["dst"] in report_destinations and source == node_id:
             return parsed
         return None

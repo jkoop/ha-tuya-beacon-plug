@@ -13,7 +13,15 @@ from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 
 from .bluetooth_ready import async_bluetooth_problem
-from .const import CONF_ADDRESS, CONF_BEACON_KEY, CONF_LOCAL_KEY, CONF_NODE_ID, DOMAIN
+from .const import (
+    CONF_ADDRESS,
+    CONF_BEACON_KEY,
+    CONF_LOCAL_KEY,
+    CONF_NODE_ID,
+    CONF_SOURCE_ID,
+    DEFAULT_SOURCE_ID,
+    DOMAIN,
+)
 from .hub import BeaconPlugHub
 from .protocol import find_frame, key_bytes, match_switch_command
 
@@ -49,6 +57,7 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
             local_key = str(user_input[CONF_LOCAL_KEY]).strip()
             beacon_key = str(user_input.get(CONF_BEACON_KEY, "")).strip()
             node_raw = str(user_input.get(CONF_NODE_ID, "")).strip()
+            source_raw = str(user_input.get(CONF_SOURCE_ID, "")).strip()
             if not name:
                 errors["name"] = "invalid_name"
             if not MAC_RE.match(address):
@@ -66,6 +75,15 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
                 else:
                     if not 1 <= node_id <= 0xFFFE:
                         errors[CONF_NODE_ID] = "invalid_node_id"
+            source_id = DEFAULT_SOURCE_ID
+            if source_raw:
+                try:
+                    source_id = int(source_raw, 0)
+                except ValueError:
+                    errors[CONF_SOURCE_ID] = "invalid_source_id"
+                else:
+                    if not 1 <= source_id <= 0xFFFE:
+                        errors[CONF_SOURCE_ID] = "invalid_source_id"
             if beacon_key:
                 try:
                     key_bytes(beacon_key)
@@ -84,6 +102,7 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
                         beacon_key.lower() if len(beacon_key) == 32 else beacon_key
                     )
                     self._pending[CONF_NODE_ID] = node_id
+                    self._pending[CONF_SOURCE_ID] = source_id
                     return self.async_create_entry(title=name, data=self._pending)
                 return await self.async_step_train()
 
@@ -94,6 +113,7 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_LOCAL_KEY): cv.string,
                 vol.Optional(CONF_BEACON_KEY, default=""): cv.string,
                 vol.Optional(CONF_NODE_ID, default=""): cv.string,
+                vol.Optional(CONF_SOURCE_ID, default=""): cv.string,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
@@ -124,6 +144,7 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._async_stop_training_listener()
                 self._pending[CONF_BEACON_KEY] = recovered["beacon_key"]
                 self._pending[CONF_NODE_ID] = recovered["node_id"]
+                self._pending[CONF_SOURCE_ID] = recovered["source_id"]
                 hub = self.hass.data.get(DOMAIN, {}).get("hub")
                 if hub is None:
                     hub = BeaconPlugHub(self.hass)
@@ -154,6 +175,7 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             beacon_key = str(user_input[CONF_BEACON_KEY]).strip()
             node_raw = str(user_input[CONF_NODE_ID]).strip()
+            source_raw = str(user_input.get(CONF_SOURCE_ID, "")).strip()
             try:
                 key_bytes(beacon_key)
             except ValueError:
@@ -165,11 +187,21 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
                 node_id = 0
             if not errors and not 1 <= node_id <= 0xFFFE:
                 errors[CONF_NODE_ID] = "invalid_node_id"
+            source_id = DEFAULT_SOURCE_ID
+            if source_raw:
+                try:
+                    source_id = int(source_raw, 0)
+                except ValueError:
+                    errors[CONF_SOURCE_ID] = "invalid_source_id"
+                else:
+                    if not 1 <= source_id <= 0xFFFE:
+                        errors[CONF_SOURCE_ID] = "invalid_source_id"
             if not errors:
                 self._pending[CONF_BEACON_KEY] = (
                     beacon_key.lower() if len(beacon_key) == 32 else beacon_key
                 )
                 self._pending[CONF_NODE_ID] = node_id
+                self._pending[CONF_SOURCE_ID] = source_id
                 return self.async_create_entry(
                     title=self._pending["name"], data=self._pending
                 )
@@ -178,6 +210,7 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(CONF_BEACON_KEY): cv.string,
                 vol.Required(CONF_NODE_ID): cv.string,
+                vol.Optional(CONF_SOURCE_ID, default=hex(DEFAULT_SOURCE_ID)): cv.string,
             }
         )
         return self.async_show_form(step_id="manual", data_schema=schema, errors=errors)
@@ -205,10 +238,11 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
                 return
             self._matches.append(matched)
             _LOGGER.debug(
-                "Captured Beacon training frame node=%s seq=%s on=%s",
+                "Captured Beacon training frame node=%s seq=%s on=%s source=%s",
                 matched["node_id"],
                 matched["seq"],
                 matched["is_on"],
+                matched["source_id"],
             )
 
         for connectable in (True, False):
@@ -233,14 +267,20 @@ class TuyaBeaconPlugConfigFlow(ConfigFlow, domain=DOMAIN):
             return None
         beacon = self._matches[0]["beacon_key"]
         node_id = self._matches[0]["node_id"]
+        source_id = self._matches[0]["source_id"]
         seq = self._matches[0]["seq"]
         for match in self._matches[1:]:
-            if match["beacon_key"] != beacon or match["node_id"] != node_id:
+            if (
+                match["beacon_key"] != beacon
+                or match["node_id"] != node_id
+                or match["source_id"] != source_id
+            ):
                 return None
             seq = max(seq, match["seq"])
         return {
             "beacon_key": beacon.hex(),
             "node_id": node_id,
+            "source_id": source_id,
             "seq": seq,
         }
 

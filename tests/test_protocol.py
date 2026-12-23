@@ -81,6 +81,27 @@ class ProtocolTests(unittest.TestCase):
         self.assertFalse(off_match["is_on"])
         self.assertIsNone(protocol.match_switch_command(on_frame, "ponmlkjihgfedcba"))
 
+    def test_match_and_build_with_home_source_id(self) -> None:
+        local = "abcdefghijklmnop"
+        beacon = "00112233445566778899aabbccddeeff"
+        source_id = 0x64B8
+        on_frame = protocol.build_switch_frame(2, 26, True, local, beacon, source_id)
+        off_frame = protocol.build_switch_frame(2, 27, False, local, beacon, source_id)
+        on_match = protocol.match_switch_command(on_frame, local)
+        off_match = protocol.match_switch_command(off_frame, local)
+        self.assertIsNotNone(on_match)
+        self.assertIsNotNone(off_match)
+        assert on_match is not None and off_match is not None
+        self.assertEqual(on_match["source_id"], source_id)
+        self.assertEqual(off_match["source_id"], source_id)
+        self.assertEqual(on_match["node_id"], 2)
+        self.assertEqual(on_match["beacon_key"].hex(), beacon)
+        self.assertTrue(on_match["is_on"])
+        self.assertFalse(off_match["is_on"])
+        default_frame = protocol.build_switch_frame(2, 26, True, local, beacon)
+        self.assertEqual(default_frame[1:3], protocol.SOURCE)
+        self.assertEqual(on_frame[1:3], source_id.to_bytes(2, "big"))
+
 
 if __name__ == "__main__":
     unittest.main()

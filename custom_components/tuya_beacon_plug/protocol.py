@@ -194,12 +194,15 @@ def build_switch_frame(
     is_on: bool,
     local_key: str,
     beacon_key: str,
+    source_id: int = 0x8001,
 ) -> bytes:
-    """Build a unicast DP-set frame from source 0x8001 to the plug node ID."""
+    """Build a unicast DP-set frame from the home source ID to the plug node ID."""
     if not 0 <= node_id <= 0xFFFF:
         raise ValueError("node ID must fit in 16 bits")
+    if not 0 <= source_id <= 0xFFFF:
+        raise ValueError("source ID must fit in 16 bits")
     return build_frame(
-        SOURCE,
+        source_id.to_bytes(2, "big"),
         node_id.to_bytes(2, "big"),
         seq,
         ON_PAYLOAD if is_on else OFF_PAYLOAD,
@@ -229,12 +232,11 @@ def match_switch_command(frame: bytes, local_key: str) -> dict | None:
             continue
         if parsed["sub_cmd"] != SUBCMD_DP_SET:
             continue
-        if parsed["src"] != SOURCE:
-            continue
         if not parsed["payload"].startswith(payload):
             continue
         parsed["beacon_key"] = beacon
         parsed["is_on"] = is_on
         parsed["node_id"] = int.from_bytes(parsed["dst"], "big")
+        parsed["source_id"] = int.from_bytes(parsed["src"], "big")
         return parsed
     return None

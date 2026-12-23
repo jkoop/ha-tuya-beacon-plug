@@ -14,7 +14,15 @@ from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceIn
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .bluetooth_ready import async_bluetooth_problem, bluetooth_problem_message
-from .const import CONF_ADDRESS, CONF_BEACON_KEY, CONF_LOCAL_KEY, CONF_NODE_ID, DOMAIN
+from .const import (
+    CONF_ADDRESS,
+    CONF_BEACON_KEY,
+    CONF_LOCAL_KEY,
+    CONF_NODE_ID,
+    CONF_SOURCE_ID,
+    DEFAULT_SOURCE_ID,
+    DOMAIN,
+)
 from .hub import BeaconPlugHub
 from .protocol import OFF_PAYLOAD, ON_PAYLOAD
 from .radio import RadioError
@@ -67,6 +75,7 @@ class TuyaBeaconPlugSwitch(SwitchEntity):
                 self._entry.data[CONF_LOCAL_KEY],
                 self._entry.data[CONF_BEACON_KEY],
                 int(self._entry.data[CONF_NODE_ID]),
+                int(self._entry.data.get(CONF_SOURCE_ID, DEFAULT_SOURCE_ID)),
             )
             if parsed is None:
                 return
@@ -112,6 +121,7 @@ class TuyaBeaconPlugSwitch(SwitchEntity):
                 is_on=is_on,
                 local_key=self._entry.data[CONF_LOCAL_KEY],
                 beacon_key=self._entry.data[CONF_BEACON_KEY],
+                source_id=int(self._entry.data.get(CONF_SOURCE_ID, DEFAULT_SOURCE_ID)),
             )
         except RadioError as err:
             raise HomeAssistantError(str(err)) from err

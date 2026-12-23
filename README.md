@@ -19,7 +19,7 @@ Home Assistant Container needs host networking and the host BlueZ D-Bus socket. 
 
 ## Keys
 
-The Tuya device JSON contains `local_key`, `mac`, `uuid`, and `id`. It does not contain `beaconKey` or the 16-bit node ID. Training recovers those two values from genuine phone ON and OFF advertisements.
+The Tuya device JSON contains `local_key`, `mac`, `uuid`, and `id`. It does not contain `beaconKey`, the 16-bit node ID, or the phone source ID. Training recovers those values from genuine phone ON and OFF advertisements.
 
 Do not factory-reset or re-pair a plug after you have copied the local key. Pairing rotates `local_key`.
 
@@ -35,14 +35,14 @@ Never paste keys into issues, logs, or this repository.
 6. When asked to train, turn that plug off and then on in the Tuya app, with the phone near Home Assistant, then submit.
 7. Repeat for each plug.
 
-If training cannot hear raw advertisements, enter `beaconKey` and the node ID manually.
+If training cannot hear raw advertisements, enter `beaconKey`, the node ID, and the source ID manually. Leave the source ID at `0x8001` unless a capture showed a different phone address.
 
 ## Behaviour
 
 - Switch state is assumed. P2 DP set does not require an acknowledgement.
 - The integration keeps one sequence counter per `beaconKey` and stores it across restarts.
 - Using the phone app after setup is fine. Heard phone commands move the counter forward and update the assumed switch state.
-- Each command is advertised for two seconds from source `0x8001`.
+- Each command is advertised for two seconds from the source ID learned during training, or `0x8001` when none was stored.
 
 ## Protocol notes
 
@@ -54,7 +54,7 @@ The on-air advertisement is:
 
 Unicast frames encrypt the DP payload with XXTEA under the device local key, then XOR that ciphertext with the home beacon key. Category `cz` sockets are switched with DP 1 as a bool: `01 11 01` for on and `01 11 00` for off.
 
-The codec is checked against published P2 test vectors. These Globe plugs have not yet been packet-verified on hardware; if a plug ignores a correct-looking command, capture a phone advertisement and compare it with the frame layout in `custom_components/tuya_beacon_plug/protocol.py`.
+The codec is checked against published P2 test vectors. Globe Beacon plugs with product ID `asakntu6` were packet-verified as P2: phone commands used DP 1 bool ON/OFF, and the home source ID was not `0x8001`. Training stores the source ID from those commands so later Home Assistant advertisements use the same address.
 
 ## Development
 
