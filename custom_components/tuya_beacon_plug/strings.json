@@ -1,0 +1,45 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Tuya Beacon plug",
+        "description": "Enter the plug name, Bluetooth MAC, and the 16-character localKey from the Tuya device JSON. Leave beaconKey and node ID empty to train them from the phone app. Do not factory-reset the plug; that rotates the localKey.",
+        "data": {
+          "name": "Name",
+          "address": "Bluetooth MAC",
+          "local_key": "Local key",
+          "beacon_key": "Beacon key (optional)",
+          "node_id": "Node ID (optional)"
+        }
+      },
+      "train": {
+        "title": "Train from the phone app",
+        "description": "Keep the phone near Home Assistant. In the Tuya app, turn {name} off, then on. Then submit this form. The plug itself may stay quiet; training listens for the phone command advertisements.",
+        "data": {
+          "manual": "Enter beacon key and node ID manually instead"
+        }
+      },
+      "manual": {
+        "title": "Enter mesh values",
+        "description": "beaconKey is 32 hexadecimal digits. Node ID is the 16-bit destination assigned at pairing, in decimal or 0x hex.",
+        "data": {
+          "beacon_key": "Beacon key",
+          "node_id": "Node ID"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter a name for the plug.",
+      "invalid_mac": "Enter a Bluetooth MAC such as AA:BB:CC:DD:EE:FF.",
+      "invalid_local_key": "The local key must be 16 ASCII characters or 32 hexadecimal digits.",
+      "invalid_beacon_key": "The beacon key must be 16 ASCII characters or 32 hexadecimal digits.",
+      "invalid_node_id": "The node ID must be between 1 and 65534.",
+      "no_raw": "Home Assistant did not provide raw advertisement bytes. Training needs a BlueZ scanner that exposes raw packets.",
+      "no_command": "No matching ON or OFF command was heard. Toggle this plug in the Tuya app while the phone is near Home Assistant, then submit again.",
+      "mismatch": "Captured commands did not agree on the same beacon key and node ID. Train one plug at a time."
+    },
+    "abort": {
+      "already_configured": "This plug is already configured."
+    }
+  }
+}
